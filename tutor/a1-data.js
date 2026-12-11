@@ -37,17 +37,17 @@ window.A1_WEEKS=[
    ["I have a bag.","У меня есть сумка."],["I have a book.","У меня есть книга."],["My bag is blue.","Моя сумка синяя."],["I have two pens.","У меня есть две ручки."],["My book is small.","Моя книга маленькая."]],
    vocab:[["have","иметь / есть"],["bag","сумка"],["book","книга"],["blue","синий"],["pen","ручка"],["two","два"]],
    oral:["bag","book","blue","pen"],
-   grammar:[["I ___ a bag.","have","I have"],["I ___ two pens.","have","I have"],["My bag ___ blue.","is","bag is"],["I ___ a book.","have","I have"]]},
+   grammar:[["I ___ a bag.","have","I have"],["I ___ two pens.","have","I have"],["I ___ a blue bag.","have","I have"],["I ___ a book.","have","I have"]]},
   {title:"Вещи друга",lines:[
    ["You have a bike.","У тебя есть велосипед."],["Your bike is red.","Твой велосипед красный."],["We have two bikes.","У нас есть два велосипеда."],["They have helmets.","У них есть шлемы."],["We are ready.","Мы готовы."]],
    vocab:[["bike","велосипед"],["red","красный"],["our","наш"],["helmet","шлем"],["ready","готовый"],["your","твой"]],
    oral:["bike","red","helmet","ready"],
-   grammar:[["You ___ a bike.","have","you have"],["We ___ two bikes.","have","we have"],["They ___ helmets.","have","they have"],["Your bike ___ red.","is","bike is"]]},
+   grammar:[["You ___ a bike.","have","you have"],["We ___ two bikes.","have","we have"],["They ___ helmets.","have","they have"],["You ___ a red bike.","have","you have"]]},
   {title:"Домашние животные",lines:[
    ["He has a cat.","У него есть кот."],["His cat is small.","Его кот маленький."],["She has a dog.","У неё есть собака."],["Her dog is big.","Её собака большая."],["They have pets.","У них есть питомцы."]],
    vocab:[["cat","кот"],["dog","собака"],["big","большой"],["pet","питомец"],["his","его"],["her","её"]],
    oral:["cat","dog","big","pet"],
-   grammar:[["He ___ a cat.","has","he has"],["She ___ a dog.","has","she has"],["They ___ pets.","have","they have"],["Her dog ___ big.","is","dog is"]]},
+   grammar:[["He ___ a cat.","has","he has"],["She ___ a dog.","has","she has"],["They ___ pets.","have","they have"],["She ___ a big dog.","has","she has"]]},
   {title:"Обед дома",lines:[
    ["We have lunch at home.","Мы обедаем дома."],["Mum has soup.","У мамы есть суп."],["Dad has bread.","У папы есть хлеб."],["I have rice.","У меня есть рис."],["We are together.","Мы вместе."]],
    vocab:[["lunch","обед"],["soup","суп"],["bread","хлеб"],["rice","рис"],["together","вместе"],["home","дом"]],
