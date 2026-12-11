@@ -9,7 +9,7 @@ from functools import partial
 import os
 
 HERE = Path(__file__).resolve().parent
-ALLOWED = {"index.html","style.css","lessons.js","lessons-extra.js","schedule.js","app.js"}
+ALLOWED = {"index.html","style.css","lessons.js","lessons-extra.js","schedule.js","app.js","previous.html","a1-style.css","a1-data.js","a1-questions.js","a1-app.js","a1-notebook.html"}
 
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
