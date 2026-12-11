@@ -278,7 +278,13 @@ function renderParent(){
  $("parentReport").innerHTML='<p><b>Сдано:</b> '+oldSessions()+' из '+items.length+' уроков. <b>Всего ошибок:</b> '+state.events.filter(e=>!e.ok).length+'.</p><div class="report-scroll"><table class="report-table"><thead><tr><th>Дата</th><th>Урок</th><th>Время</th><th>Статус</th><th>Ошибок</th></tr></thead><tbody>'+items.map(x=>{
   const s=state.days[x.date],errors=state.events.filter(e=>e.date===x.date&&!e.ok).length;
   return '<tr><td>'+x.date.slice(5)+'</td><td>'+safe(x.label)+'</td><td>'+seconds(s?.activeSeconds||0)+'</td><td>'+(s?.complete?"✓ сдано":s?.step?"В процессе":"Нет")+'</td><td>'+errors+'</td></tr>';
- }).join("")+'</tbody></table></div><p class="muted small">Отдельно сохраняются ответы, неправильные попытки, родительские проверки и способ проверки устных слов.</p>';
+ }).join("")+'</tbody></table></div>'+
+ '<h3>Где ошибался Святослав</h3>'+
+ '<div class="report-scroll"><table class="report-table"><thead><tr><th>Дата</th><th>Тип задания</th><th>Что проверяли</th><th>Ответ</th><th>Правильно</th></tr></thead><tbody>'+
+ (state.events.filter(e=>!e.ok).slice(-30).reverse().map(e=>
+ '<tr><td>'+safe(e.date.slice(5))+'</td><td>'+safe(e.kind)+'</td><td>'+safe(e.question)+'</td><td>'+safe(e.given)+'</td><td>'+safe(e.correct)+'</td></tr>').join("")||
+ '<tr><td colspan="5">Ошибок пока нет</td></tr>')+
+ '</tbody></table></div><p class="muted small">Ответы, ошибки, родительские проверки и результаты устного распознавания сохраняются только в этом браузере.</p>';
 }
 $("toStudent").onclick=showStudent;$("toParent").onclick=showParent;
 $("parentLogin").onclick=async()=>{
