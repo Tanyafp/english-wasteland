@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>English Tutor — английский каждый день</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><div><div class="eyebrow">English Tutor · Свой темп, настоящие знания</div><h1>Английский каждый день</h1><p>Полноценный урок: чтение, понимание, грамматика и память</p></div><div class="row"><button id="studentNav">Урок</button><button id="parentNav">Родительский кабинет</button></div></header>
+<section id="studentView">
+<div class="cards"><div class="card"><strong id="timer">00:00 / 30:00</strong><span>Активное время сегодня</span></div><div class="card"><strong id="mastered">0 / 8</strong><span>Слов проверено в уроке</span></div><div class="card"><strong id="dailyStatus">По расписанию</strong><span>Учебный день · без блокировки Steam</span></div></div>
+<div class="pane" id="calendarPanel"><div class="row between"><div><div class="eyebrow">Расписание</div><h3>Четыре недели занятий</h3></div><span class="badge">Пн–Чт: 30 мин · Пт: 45 мин · Сб–Вс: отдых</span></div><div id="calendarBoard"></div></div>
+<div class="hero" id="lessonHero"><div class="row between"><span class="badge" id="lessonLevel">A1</span><span class="steps" id="lessonPhase">Урок</span></div><h2 id="lessonTitle">Английский на сегодня</h2><p id="lessonInfo" class="muted"></p><div class="bar"><div id="progressBar"></div></div>
+<p id="completionHint" class="small muted"></p><nav id="sectionNav" class="section-nav" aria-label="Разделы урока"></nav><div class="study-grid"><div id="taskArea" class="pane"></div><aside id="lessonReference" class="reference" aria-label="Текст урока и словарь"></aside></div><div id="feedback" role="status" aria-live="polite"></div></div>
+<p class="footer">Занятия сохраняются в этом браузере: недоделанный день можно открыть снова. В пятницу — большая проверка по четырём урокам недели. Суббота и воскресенье свободны. Steam не блокируется. Результаты пока не синхронизируются между устройствами. Голос распознаётся приблизительно, без фонетической оценки.</p>
+</section>
+<section id="parentView" class="hidden">
+<div class="hero"><div class="eyebrow">Для взрослого</div><h2>Кабинет родителя</h2>
+<div id="parentAuth"><p class="muted" id="pinHelp"></p><div class="control"><input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Родительский PIN (от 4 цифр)"><button class="primary" id="pinButton">Войти</button></div><div id="pinMessage"></div></div>
+<div id="parentDashboard" class="hidden">
+<div class="cards"><div class="card"><strong id="parentDays">0</strong><span>Завершённых дней</span></div><div class="card"><strong id="parentMinutes">0</strong><span>Активных минут</span></div><div class="card"><strong id="parentErrors">0</strong><span>Ошибок за всё время</span></div></div>
+<div class="pane"><h3>Все четыре недели: отчёт по дням</h3><div id="parentWeekSummary" class="table-scroll"></div></div>
+<div class="grid2"><div class="pane"><h3>Назначить или изменить урок</h3><p class="small muted">В расписании уже стоят уроки на каждый будний день. Здесь можно поменять тему конкретного дня или добавить слова.</p><label for="parentAssignDate">Дата назначения</label><select id="parentAssignDate" style="display:block;width:100%;margin:9px 0"></select><label for="lessonSelect">Тема урока</label><select id="lessonSelect" style="display:block;width:100%;margin:9px 0"></select><label for="extraWords">Дополнительные слова (по одному в строке: английский = перевод)</label><textarea id="extraWords" rows="5" style="width:100%;margin:9px 0" placeholder="bridge = мост&#10;quiet = тихий"></textarea><button class="primary" id="assignLesson">Назначить урок и слова</button><p id="assignMessage" class="muted"></p></div>
+<div class="pane"><h3>Освоение слов сегодня</h3><div id="parentWords"></div><p class="small muted">Выполнение словарных заданий — не гарантия, что слово осталось в памяти. Для этого нужны пятничные повторения.</p></div></div>
+<div class="pane"><h3>Последние ответы и ошибки</h3><div class="table-scroll"><table><thead><tr><th>Когда</th><th>Этап</th><th>Задание</th><th>Ответ</th><th>Результат</th></tr></thead><tbody id="attemptRows"></tbody></table></div></div>
+<div class="row"><button id="exportData">Скачать отчёт JSON</button><button id="lockParent">Закрыть кабинет</button></div>
+<p class="footer">PIN — защита от случайного входа, а не от администратора компьютера. Отчёты ребёнка не публикуются в GitHub. Для просмотра с другого устройства позже подключим уже существующую облачную базу с отдельными правами доступа.</p>
+</div></div></section>
+</main><script src="lessons.js"></script><script src="lessons-extra.js"></script><script src="schedule.js"></script><script src="speech-tools.js"></script><script src="app.js"></script></body></html>
