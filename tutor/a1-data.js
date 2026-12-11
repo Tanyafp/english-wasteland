@@ -9,7 +9,7 @@ window.A1_WEEKS=[
   {title:"Это я и моя семья", lines:[
    ["I am Max.","Я Макс."],["I am ten.","Мне десять лет."],["My sister is Ann.","Моя сестра — Энн."],["She is six.","Ей шесть лет."],["We are at home.","Мы дома."]],
    vocab:[["I","я"],["am","являюсь (форма to be)"],["sister","сестра"],["she","она"],["we","мы"],["home","дом"]],
-   oral:["sister","home","ten","six"],
+   oral:["sister","home","am","she"],
    grammar:[["I ___ Max.","am","I am"],["She ___ six.","is","she is"],["We ___ at home.","are","we are"],["I ___ ten.","am","I am"]]},
   {title:"Мой друг",lines:[
    ["You are my friend.","Ты мой друг."],["Your name is Sam.","Тебя зовут Сэм."],["He is eleven.","Ему одиннадцать лет."],["We are in class.","Мы в классе."],["The class is small.","Класс маленький."]],
@@ -19,7 +19,7 @@ window.A1_WEEKS=[
   {title:"Мама и папа",lines:[
    ["This is my mum.","Это моя мама."],["She is at work.","Она на работе."],["My dad is at home.","Мой папа дома."],["He is tired.","Он устал."],["I am happy.","Я счастлив."]],
    vocab:[["this","это"],["mum","мама"],["work","работа"],["dad","папа"],["tired","уставший"],["happy","счастливый"]],
-   oral:["mother","father","tired","happy"],
+   oral:["mum","dad","tired","happy"],
    grammar:[["She ___ at work.","is","she is"],["He ___ tired.","is","he is"],["I ___ happy.","am","I am"],["This ___ my mum.","is","this is"]]},
   {title:"Мы в школе",lines:[
    ["We are at school.","Мы в школе."],["They are my friends.","Они мои друзья."],["Our teacher is kind.","Наш учитель добрый."],["It is a good day.","Сегодня хороший день."],["We are happy.","Мы счастливы."]],
