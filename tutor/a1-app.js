@@ -15,12 +15,13 @@ const iso=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1)
 const seconds=v=>String(Math.floor(v/60)).padStart(2,"0")+":"+String(Math.round(v%60)).padStart(2,"0");
 let state={};
 try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch{}
-state.days=state.days||{};state.events=state.events||[];state.parentPin=state.parentPin||null;
+state.days=state.days||{};state.events=state.events||[];state.parentPin=state.parentPin||null;state.parentTasks=state.parentTasks||{};
 let selectedDate=(COURSE.get(iso())?iso():iso()<COURSE.start?COURSE.start:COURSE.end);
 let parentOpen=false,lastActivity=Date.now(),lastSave=0,recognizer=null,recognizerSerial=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));lastSave=Date.now()}catch(e){message("Браузер не смог сохранить данные. Проверь свободное место и разрешения.",true)}}
 function template(){return {step:0,card:0,flipped:false,cardBatch:0,cardPhase:"learn",quizIndex:0,sentence:0,translationReady:false,sentenceCorrect:false,sentenceNotebook:false,grammar:0,question:0,qPhase:"meaning",questionMeaning:false,voice:0,heard:[],noteSigned:false,readSigned:false,activeSeconds:0,complete:false,events:[]}}
 function lesson(){return COURSE.get(selectedDate)}
+function extraTask(){return state.parentTasks[selectedDate]||""}
 function current(){return state.days[selectedDate]||(state.days[selectedDate]=template())}
 function oldSessions(){return Object.keys(state.days).filter(d=>state.days[d].complete).length}
 function notFuture(){return selectedDate<=iso()}
@@ -214,6 +215,7 @@ async function checkPin(pin){if(!state.parentPin)return false;return (await hash
 function renderNotebook(l,s){
  $("task").innerHTML='<div class="step-p">Этап 6 из 6 · проверка взрослым</div><h3>Покажи тетрадь и прочитай текст маме</h3><p>В тетради должны быть дата, '+l.vocab.length+' слов с переводом, '+l.lines.length+' английских предложений с переводом на русский, четыре примера на правило и одна собственная короткая фраза.</p>'+
  '<div class="notebook-box"><b>Текст для чтения вслух с переводом:</b>'+l.lines.map((x,i)=>'<p><b>'+(i+1)+'. '+safe(x[0])+'</b> <span class="muted small">— переведи маме своими словами</span></p>').join("")+'</div>'+
+ (extraTask()?'<div class="notebook-box"><b>Дополнительное задание от мамы:</b><p>'+safe(extraTask())+'</p><p class="muted small">Выполни это задание в тетради и покажи вместе с остальными записями.</p></div>':'')+
  '<p>Мама должна лично посмотреть записи и послушать, как Слава читает каждое предложение и переводит его. Только тогда поставь две отметки.</p>'+
  '<div class="checklist"><label><input id="writtenCheck" type="checkbox"> Я проверила записи и перевод в бумажной тетради.</label><label><input id="spokenCheck" type="checkbox"> Я послушала чтение английского текста и перевод вслух.</label></div>'+
  '<div class="action-row"><input id="notebookPin" type="password" placeholder="PIN родителя" autocomplete="off"><button id="acceptNotebook" class="primary">Подтвердить урок</button></div><p class="inline-help">Один чек без другого не засчитывается. PIN устанавливается в кабинете родителя.</p>';
@@ -243,10 +245,26 @@ function renderDone(l,s){
 }
 function showParent(){closeMic();$("studentPanel").classList.add("hidden");$("parentPanel").classList.remove("hidden");renderParent()}
 function showStudent(){$("parentPanel").classList.add("hidden");$("studentPanel").classList.remove("hidden");render()}
+function renderParentAssignments(){
+ const select=$("extraDay");
+ if(!select)return;
+ const entries=COURSE.calendar().filter(d=>d.lesson);
+ const previous=select.value;
+ select.innerHTML=entries.map(d=>'<option value="'+d.date+'">'+d.date+' · '+safe(d.label)+'</option>').join("");
+ const desired=entries.some(d=>d.date===previous)?previous:(entries.find(d=>d.date>=iso())||entries[0]).date;
+ select.value=desired;
+ $("extraTask").value=state.parentTasks[desired]||"";
+}
+function updateExtraField(){
+ const date=$("extraDay").value;
+ $("extraTask").value=state.parentTasks[date]||"";
+ $("extraTaskStatus").textContent="";
+}
 function renderParent(){
  $("parentAuth").classList.toggle("hidden",parentOpen);
  $("parentDetails").classList.toggle("hidden",!parentOpen);
  if(!parentOpen)return;
+ renderParentAssignments();
  const items=COURSE.calendar().filter(x=>x.lesson);
  $("parentReport").innerHTML='<p><b>Сдано:</b> '+oldSessions()+' из '+items.length+' уроков. <b>Всего ошибок:</b> '+state.events.filter(e=>!e.ok).length+'.</p><div class="report-scroll"><table class="report-table"><thead><tr><th>Дата</th><th>Урок</th><th>Время</th><th>Статус</th><th>Ошибок</th></tr></thead><tbody>'+items.map(x=>{
   const s=state.days[x.date],errors=state.events.filter(e=>e.date===x.date&&!e.ok).length;
@@ -264,9 +282,24 @@ $("parentLogin").onclick=async()=>{
   $("parentPin").value="";$("parentLoginError").textContent="";renderParent();
  }catch(e){$("parentLoginError").textContent="Не получилось открыть PIN. Используй HTTPS или localhost: "+e.message}
 };
+$("extraDay").onchange=updateExtraField;
+$("saveExtraTask").onclick=()=>{
+ const date=$("extraDay").value,note=$("extraTask").value.trim();
+ const existing=state.days[date];
+ const started=existing&&(existing.step>0||existing.card>0||existing.cardBatch>0||existing.activeSeconds>0||existing.events?.length>0);
+ if(started){
+  $("extraTaskStatus").textContent="Урок уже начат. Чтобы не менять задания посреди прохождения, выбери другой день.";
+  return;
+ }
+ if(note.length>400){$("extraTaskStatus").textContent="Сократи задание до 400 символов.";return}
+ if(note)state.parentTasks[date]=note;
+ else delete state.parentTasks[date];
+ save();
+ $("extraTaskStatus").textContent=note?"Дополнительное задание сохранено на "+date+".":"Дополнительное задание для этого дня очищено.";
+};
 $("parentLogout").onclick=()=>{parentOpen=false;renderParent()};
 $("export").onclick=()=>{
- const blob=new Blob([JSON.stringify({createdAt:new Date().toISOString(),days:state.days,events:state.events},null,2)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({createdAt:new Date().toISOString(),days:state.days,events:state.events,parentTasks:state.parentTasks},null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="english-tutor-a1-report.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 ["pointerdown","keydown","scroll"].forEach(ev=>document.addEventListener(ev,()=>lastActivity=Date.now(),{passive:true}));
