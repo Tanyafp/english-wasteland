@@ -16,7 +16,7 @@ const seconds=v=>String(Math.floor(v/60)).padStart(2,"0")+":"+String(Math.round(
 let state={};
 try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch{}
 state.days=state.days||{};state.events=state.events||[];state.parentPin=state.parentPin||null;state.parentTasks=state.parentTasks||{};
-let selectedDate=(COURSE.get(iso())?iso():iso()<COURSE.start?COURSE.start:COURSE.end);
+let selectedDate=(COURSE.get(iso())?iso():iso()<COURSE.start?COURSE.start:null);
 let parentOpen=false,lastActivity=Date.now(),lastSave=0,recognizer=null,recognizerSerial=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));lastSave=Date.now()}catch(e){message("Браузер не смог сохранить данные. Проверь свободное место и разрешения.",true)}}
 function template(){return {step:0,card:0,flipped:false,cardBatch:0,cardPhase:"learn",quizIndex:0,sentence:0,translationReady:false,sentenceCorrect:false,sentenceNotebook:false,grammar:0,question:0,qPhase:"meaning",questionMeaning:false,voice:0,heard:[],noteSigned:false,readSigned:false,activeSeconds:0,complete:false,events:[]}}
@@ -50,9 +50,18 @@ function renderCalendar(){
 }
 function baseRender(){
  const l=lesson();renderCalendar();
- if(!l){$("lessonTitle").textContent="Урок не найден";return false}
+ if(!l){
+  const weekend=iso()>=COURSE.start&&iso()<=COURSE.end&&[0,6].includes(COURSE.weekday(iso()));
+  const heading=weekend?"Сегодня выходной":"Первые две недели курса завершены";
+  $("lessonTitle").textContent=heading;$("lessonIntro").textContent="Нет обязательного занятия. Можно открыть пропущенный день в календаре и завершить его.";
+  $("levelTag").textContent="Английский A1";$("dateTag").textContent=iso();
+  $("statTime").textContent="—";$("statSteps").textContent="—";$("statWeek").textContent="A1";
+  $("stepTrack").style.width="0%";$("roadmap").innerHTML="";
+  $("task").innerHTML='<div class="success-msg"><h3>'+heading+'</h3><p>'+(weekend?"Суббота и воскресенье свободны.":"Новые занятия появятся после добавления следующего блока.")+'</p></div>';
+  $("notice").innerHTML="";return false;
+ }
  $("lessonTitle").textContent=l.title;$("dateTag").textContent=selectedDate+" · "+l.minutes+" минут";$("statWeek").textContent="A1 · неделя "+l.weekNo;
- $("lessonIntro").textContent="Одна тема недели: "+l.grammarTheme+". Слова и перевод — с опорой на подсказки. В конце взрослый проверяет тетрадь и чтение.";
+ $("lessonIntro").textContent="Одна тема недели: "+l.grammarTheme+". Слова и перевод — с опорой на подсказки. В конце взрослый проверяет тетрадь и чтение."+(extraTask()?" Дополнительно в тетради: "+extraTask():"");
  if(!notFuture()){
   $("levelTag").textContent="A1 · подготовка";
   $("statTime").textContent="00:00";
