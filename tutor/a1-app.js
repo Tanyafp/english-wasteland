@@ -19,7 +19,7 @@ state.days=state.days||{};state.events=state.events||[];state.parentPin=state.pa
 let selectedDate=(COURSE.get(iso())?iso():iso()<COURSE.start?COURSE.start:COURSE.end);
 let parentOpen=false,lastActivity=Date.now(),lastSave=0,recognizer=null,recognizerSerial=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));lastSave=Date.now()}catch(e){message("Браузер не смог сохранить данные. Проверь свободное место и разрешения.",true)}}
-function template(){return {step:0,card:0,flipped:false,sentence:0,translationReady:false,sentenceCorrect:false,sentenceNotebook:false,grammar:0,question:0,qPhase:"meaning",questionMeaning:false,voice:0,heard:[],noteSigned:false,readSigned:false,activeSeconds:0,complete:false,events:[]}}
+function template(){return {step:0,card:0,flipped:false,cardBatch:0,cardPhase:"learn",quizIndex:0,sentence:0,translationReady:false,sentenceCorrect:false,sentenceNotebook:false,grammar:0,question:0,qPhase:"meaning",questionMeaning:false,voice:0,heard:[],noteSigned:false,readSigned:false,activeSeconds:0,complete:false,events:[]}}
 function lesson(){return COURSE.get(selectedDate)}
 function current(){return state.days[selectedDate]||(state.days[selectedDate]=template())}
 function oldSessions(){return Object.keys(state.days).filter(d=>state.days[d].complete).length}
@@ -86,12 +86,36 @@ function render(){
  }else if(parentOpen)renderParent();
 }
 function renderCards(l,s){
- const p=l.vocab[s.card];
- if(!p){advance();return}
- $("task").innerHTML='<div class="step-p">Этап 1 из 6 · '+(s.card+1)+'/'+l.vocab.length+' слов</div><h3>Первая встреча со словом</h3><p>Прочитай вслух, нажми на карточку, затем <b>запиши английское слово и перевод в бумажную тетрадь</b>.</p><button class="flash '+(s.flipped?"flipped":"")+'" id="flip"><strong>'+safe(s.flipped?p[1]:p[0])+'</strong><small>'+(s.flipped?safe(p[0]):"Нажми, чтобы увидеть перевод")+'</small></button><div class="action-row" style="margin-top:15px"><button id="sayWord">🔊 Послушать</button><button class="primary" id="cardSaved" '+(s.flipped?"":"disabled")+'>Записал в тетрадь →</button></div><p class="inline-help">Переход откроется только после того, как карточка перевёрнута. Записи в конце проверит мама.</p>';
+ s.cardBatch=s.cardBatch||0;s.cardPhase=s.cardPhase||"learn";
+ const start=s.cardBatch,end=Math.min(start+4,l.vocab.length);
+ if(start>=l.vocab.length){advance();return}
+ if(s.cardPhase==="quiz"){
+   const i=s.quizIndex||start,p=l.vocab[i];
+   if(i>=end){
+     s.cardBatch=end;s.card=end;s.quizIndex=end;s.cardPhase="learn";s.flipped=false;save();
+     if(end>=l.vocab.length)advance();else render();return;
+   }
+   const other=l.vocab.filter((_,idx)=>idx!==i).map(x=>x[1]);
+   const options=pickOptions(p[1],other,i);
+   $("task").innerHTML='<div class="step-p">Этап 1 из 6 · контроль группы слов '+(Math.floor(start/4)+1)+' · '+(i-start+1)+'/'+(end-start)+'</div><h3>Одна попытка: выбери перевод</h3><div class="sentence">'+safe(p[0])+'</div><p>Если ошибёшься, повторим карточки этой группы и начнём проверку заново. Никаких случайных кликов.</p>'+chooseHtml(options)+'<p class="inline-help">Сначала подумай. Ответ можно выбрать только один раз.</p>';
+   wireOptions(v=>{
+     const ok=clean(v)===clean(p[1]);
+     record("vocabulary",p[0],v,p[1],ok);
+     if(ok){s.quizIndex=i+1;save();render();message("Правильно!")}
+     else{
+       s.cardPhase="learn";s.card=start;s.quizIndex=start;s.flipped=false;s.vocabRestarts=(s.vocabRestarts||0)+1;save();render();
+       bad("Ошибка. Начни эту небольшую группу карточек заново. После повторения снова будет проверка.");
+     }
+   });
+   return;
+ }
+ const i=s.card;
+ if(i>=end){s.cardPhase="quiz";s.quizIndex=start;save();render();return}
+ const p=l.vocab[i];
+ $("task").innerHTML='<div class="step-p">Этап 1 из 6 · группа '+(Math.floor(start/4)+1)+' · карточка '+(i-start+1)+'/'+(end-start)+'</div><h3>Сначала выучи — потом проверим</h3><p>Прочитай вслух и переверни карточку. Перепиши слово и перевод в тетрадь. После каждой маленькой группы будет зачёт без второго выбора.</p><button class="flash '+(s.flipped?"flipped":"")+'" id="flip"><strong>'+safe(s.flipped?p[1]:p[0])+'</strong><small>'+(s.flipped?safe(p[0]):"Нажми, чтобы увидеть перевод")+'</small></button><div class="action-row" style="margin-top:15px"><button id="sayWord">🔊 Послушать</button><button class="primary" id="cardSaved" '+(s.flipped?"":"disabled")+'>Записал в тетрадь →</button></div><p class="inline-help">Мама проверит записи в конце урока.</p>';
  $("flip").onclick=()=>{s.flipped=!s.flipped;save();render()};
  $("sayWord").onclick=()=>speak(p[0]);
- $("cardSaved").onclick=()=>{s.card++;s.flipped=false;save();if(s.card>=l.vocab.length)advance();else render()};
+ $("cardSaved").onclick=()=>{s.card++;s.flipped=false;save();render()};
 }
 function tokenHints(en){
  return en.split(/(\s+)/).map(token=>{if(/^\s+$/.test(token))return token;
